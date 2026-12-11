@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import java.util.Calendar
 
-class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "blaster.db", null, 1) {
+class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "blaster.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -15,9 +15,91 @@ class Db private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "blaster.db",
                 "status TEXT NOT NULL DEFAULT 'pending', note TEXT, sent_at INTEGER)"
         )
         db.execSQL("CREATE TABLE optout(phone TEXT PRIMARY KEY, at INTEGER)")
+        createV2(db)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) createV2(db)
+    }
+
+    /** v2: peraturan chatbot dan senarai penghantar yang pernah dapat mesej alu-aluan. */
+    private fun createV2(db: SQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS rules(" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, keywords TEXT NOT NULL, " +
+                "reply TEXT NOT NULL, exact INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1)"
+        )
+        db.execSQL("CREATE TABLE IF NOT EXISTS seen(sender TEXT PRIMARY KEY, at INTEGER)")
+    }
+
+    // ---------- chatbot ----------
+
+    data class Rule(
+        val id: Long = 0,
+        val keywords: String,
+        val reply: String,
+        val exact: Boolean = false,
+        val enabled: Boolean = true,
+    ) {
+        val keys get() = keywords.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    }
+
+    fun rules(): List<Rule> {
+        val out = ArrayList<Rule>()
+        readableDatabase.rawQuery("SELECT id, keywords, reply, exact, enabled FROM rules ORDER BY id", null)
+            .use { c ->
+                while (c.moveToNext()) out.add(
+                    Rule(c.getLong(0), c.getString(1), c.getString(2), c.getInt(3) == 1, c.getInt(4) == 1)
+                )
+            }
+        return out
+    }
+
+    fun saveRule(r: Rule) {
+        val cv = ContentValues().apply {
+            put("keywords", r.keywords)
+            put("reply", r.reply)
+            put("exact", if (r.exact) 1 else 0)
+            put("enabled", if (r.enabled) 1 else 0)
+        }
+        if (r.id == 0L) writableDatabase.insert("rules", null, cv)
+        else writableDatabase.update("rules", cv, "id=?", arrayOf(r.id.toString()))
+    }
+
+    fun deleteRule(id: Long) {
+        writableDatabase.delete("rules", "id=?", arrayOf(id.toString()))
+    }
+
+    /**
+     * Cari balasan untuk mesej masuk. Kata kunci "*" = balasan lalai,
+     * hanya dipakai bila tiada peraturan lain yang padan.
+     */
+    fun matchRule(text: String): String? {
+        val t = text.trim()
+        var fallback: String? = null
+        for (r in rules()) {
+            if (!r.enabled) continue
+            for (k in r.keys) {
+                if (k == "*") { if (fallback == null) fallback = r.reply; continue }
+                val hit = if (r.exact) t.equals(k, ignoreCase = true) else t.contains(k, ignoreCase = true)
+                if (hit) return r.reply
+            }
+        }
+        return fallback
+    }
+
+    /** Pulang true jika penghantar ini belum pernah dilihat (lalu direkod). */
+    fun firstSeen(sender: String): Boolean {
+        val cv = ContentValues().apply {
+            put("sender", sender)
+            put("at", System.currentTimeMillis())
+        }
+        return writableDatabase.insertWithOnConflict("seen", null, cv, SQLiteDatabase.CONFLICT_IGNORE) != -1L
+    }
+
+    fun clearSeen() {
+        writableDatabase.execSQL("DELETE FROM seen")
+    }
 
     /** Tambah kenalan. Pulang true jika baru (bukan duplikat). */
     fun add(phone: String, name: String): Boolean {

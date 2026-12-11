@@ -28,11 +28,17 @@ class AutoSendService : AccessibilityService() {
 
     private var running = false
     private var awaiting: String? = null   // nombor yang sedang menunggu klik Send
+    private var oneShot = false            // true = Hantar Terus (satu mesej, bukan kempen)
     private var lastMsg = ""
 
     private val timeout = Runnable {
         val ph = awaiting ?: return@Runnable
         awaiting = null
+        if (oneShot) {
+            oneShot = false
+            lastMsg = "Hantar Terus: butang Send tidak dijumpai"
+            return@Runnable
+        }
         db.mark(ph, "failed", "timeout")
         performGlobalAction(GLOBAL_ACTION_HOME)
         scheduleNext()
@@ -62,8 +68,24 @@ class AutoSendService : AccessibilityService() {
         step()
     }
 
+    /** Hantar Terus: buka chat satu nombor dan tekan Send. Pulang false jika kempen sedang berjalan. */
+    fun sendOne(phone: String, text: String): Boolean {
+        if (running || awaiting != null) return false
+        try {
+            startActivity(buildIntent(phone, text, withImage = false))
+        } catch (e: Exception) {
+            lastMsg = "Gagal buka ${prefs.pkg}: ${e.message}"
+            return false
+        }
+        oneShot = true
+        awaiting = phone
+        h.postDelayed(timeout, 25_000)
+        return true
+    }
+
     fun stop(reason: String) {
         running = false
+        oneShot = false
         awaiting = null
         h.removeCallbacksAndMessages(null)
         lastMsg = reason
@@ -104,9 +126,9 @@ class AutoSendService : AccessibilityService() {
         h.postDelayed({ step() }, ms)
     }
 
-    private fun buildIntent(phone: String, text: String): Intent {
+    private fun buildIntent(phone: String, text: String, withImage: Boolean = true): Intent {
         val img = File(filesDir, "media/campaign.jpg")
-        return if (prefs.hasImage && img.exists()) {
+        return if (withImage && prefs.hasImage && img.exists()) {
             val uri = FileProvider.getUriForFile(this, "$packageName.files", img)
             Intent(Intent.ACTION_SEND).apply {
                 type = "image/*"
@@ -137,6 +159,12 @@ class AutoSendService : AccessibilityService() {
         if (hasAnyText(root, NOT_ON_WA)) {
             awaiting = null
             h.removeCallbacks(timeout)
+            if (oneShot) {
+                oneShot = false
+                lastMsg = "Hantar Terus: $ph bukan pengguna WhatsApp"
+                root.findAccessibilityNodeInfosByViewId("android:id/button1").firstOrNull()?.let { click(it) }
+                return
+            }
             db.mark(ph, "failed", "bukan pengguna WhatsApp")
             root.findAccessibilityNodeInfosByViewId("android:id/button1")
                 .firstOrNull()?.let { click(it) }
@@ -150,13 +178,25 @@ class AutoSendService : AccessibilityService() {
         // Butang Send ada. Tunggu sekejap (macam manusia), cari semula, tekan.
         awaiting = null
         h.removeCallbacks(timeout)
+
+        if (oneShot) {
+            oneShot = false
+            h.postDelayed({
+                val btn = rootInActiveWindow?.let { findSend(it) }
+                lastMsg = if (btn != null && click(btn)) "Hantar Terus: dihantar ke $ph"
+                else "Hantar Terus: gagal tekan Send"
+            }, 500)
+            return
+        }
+
+        val clickDelay = if (prefs.fast) 300L else 900L
         h.postDelayed({
             val btn = rootInActiveWindow?.let { findSend(it) }
             if (btn != null && click(btn)) db.mark(ph, "sent")
             else db.mark(ph, "failed", "butang Send hilang")
             h.postDelayed({ performGlobalAction(GLOBAL_ACTION_HOME) }, 1500)
             scheduleNext()
-        }, 900)
+        }, clickDelay)
     }
 
     private fun findSend(root: AccessibilityNodeInfo): AccessibilityNodeInfo? {

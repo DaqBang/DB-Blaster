@@ -68,9 +68,24 @@ class Prefs(ctx: Context) {
         get() = p.getBoolean("img", false)
         set(v) = p.edit().putBoolean("img", v).apply()
 
+    var fast: Boolean
+        get() = p.getBoolean("fast", false)
+        set(v) = p.edit().putBoolean("fast", v).apply()
+    var botOn: Boolean
+        get() = p.getBoolean("bot", false)
+        set(v) = p.edit().putBoolean("bot", v).apply()
+    var welcomeOn: Boolean
+        get() = p.getBoolean("welcome_on", false)
+        set(v) = p.edit().putBoolean("welcome_on", v).apply()
+    var welcomeMsg: String
+        get() = p.getString("welcome", "") ?: ""
+        set(v) = p.edit().putString("welcome", v).apply()
+
     val pkg get() = if (business) "com.whatsapp.w4b" else "com.whatsapp"
 
+    /** Mod Laju: jeda tetap 3-8 s, abaikan tetapan min/max. */
     fun randomDelayMs(): Long {
+        if (fast) return Random.nextLong(3_000L, 8_001L)
         val lo = minDelay.coerceAtLeast(5)
         val hi = maxDelay.coerceAtLeast(lo)
         return Random.nextLong(lo * 1000L, hi * 1000L + 1)

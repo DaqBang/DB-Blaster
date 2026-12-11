@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etMax: EditText
     private lateinit var etCap: EditText
     private lateinit var cbFooter: CheckBox
+    private lateinit var cbFast: CheckBox
     private lateinit var rbWa: RadioButton
     private lateinit var rbW4b: RadioButton
 
@@ -78,16 +79,27 @@ class MainActivity : AppCompatActivity() {
         etMax = findViewById(R.id.etMax)
         etCap = findViewById(R.id.etCap)
         cbFooter = findViewById(R.id.cbFooter)
+        cbFast = findViewById(R.id.cbFast)
         rbWa = findViewById(R.id.rbWa)
         rbW4b = findViewById(R.id.rbW4b)
 
         etMsg.setText(prefs.message)
         cbFooter.isChecked = prefs.footer
+        cbFast.isChecked = prefs.fast
         if (prefs.business) rbW4b.isChecked = true else rbWa.isChecked = true
         etMin.setText(prefs.minDelay.toString())
         etMax.setText(prefs.maxDelay.toString())
         etCap.setText(prefs.dailyCap.toString())
 
+        findViewById<Button>(R.id.btnDirect).setOnClickListener {
+            saveSettings(); startActivity(Intent(this, DirectMessageActivity::class.java))
+        }
+        findViewById<Button>(R.id.btnBot).setOnClickListener {
+            startActivity(Intent(this, ChatbotActivity::class.java))
+        }
+        findViewById<Button>(R.id.btnWeb).setOnClickListener {
+            saveSettings(); startActivity(Intent(this, WebWhatsappActivity::class.java))
+        }
         btnA11y.setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             toast("Pilih 'DB Blaster' dan hidupkan")
@@ -153,6 +165,7 @@ class MainActivity : AppCompatActivity() {
     private fun saveSettings() {
         prefs.message = etMsg.text.toString()
         prefs.footer = cbFooter.isChecked
+        prefs.fast = cbFast.isChecked
         prefs.business = rbW4b.isChecked
         prefs.minDelay = etMin.text.toString().toIntOrNull() ?: 25
         prefs.maxDelay = etMax.text.toString().toIntOrNull() ?: 60
@@ -195,7 +208,7 @@ class MainActivity : AppCompatActivity() {
     private fun refresh() {
         val on = AutoSendService.instance != null
         btnA11y.text = if (on) "✓ Accessibility hidup" else "1. Hidupkan Accessibility (wajib)"
-        btnNotif.text = if (notifListenerOn()) "✓ Pengesan STOP hidup" else "2. Hidupkan pengesan STOP (pilihan)"
+        btnNotif.text = if (notifListenerOn()) "✓ Pengesan STOP & Chatbot hidup" else "2. Hidupkan pengesan STOP & Chatbot"
 
         val state = when {
             AutoSendService.isRunning -> "▶ BERJALAN"
@@ -216,7 +229,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun notifListenerOn(): Boolean {
         val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: return false
-        val me = ComponentName(this, StopListener::class.java).flattenToString()
+        val me = ComponentName(this, ReplyListener::class.java).flattenToString()
         return flat.split(':').any { it == me }
     }
 

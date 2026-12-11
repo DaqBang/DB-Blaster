@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DB Blaster</string>
-    <string name="stop_listener">DB Blaster - pengesan STOP</string>
+    <string name="stop_listener">DB Blaster - STOP &amp; Chatbot</string>
     <string name="a11y_desc">Tekan butang Send dalam WhatsApp secara automatik semasa kempen berjalan. Hanya membaca skrin WhatsApp dan WhatsApp Business.</string>
 </resources>

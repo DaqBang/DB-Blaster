@@ -17,6 +17,41 @@
             android:textSize="15sp"
             android:textStyle="bold" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnDirect"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="Hantar Terus"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnBot"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:layout_weight="1"
+                android:text="Chatbot"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnWeb"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="WA Web"
+                android:textSize="12sp" />
+        </LinearLayout>
+
         <TextView style="@style/Head" android:text="Persediaan" />
 
         <Button
@@ -133,6 +168,12 @@
                 android:hint="Had / hari"
                 android:inputType="number" />
         </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/cbFast"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mod Laju: jeda 3-8 s (abaikan jeda min/max, risiko ban lebih tinggi)" />
 
         <Button
             android:id="@+id/btnStart"
