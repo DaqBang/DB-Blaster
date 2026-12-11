@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView style="@style/Head" android:text="Persediaan" />
+
+        <Button
+            android:id="@+id/btnA11y"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/btnNotif"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView style="@style/Head" android:text="Senarai pelanggan" />
+
+        <Button
+            android:id="@+id/btnCsv"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Import fail CSV / TXT" />
+
+        <EditText
+            android:id="@+id/etPaste"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:hint="Atau tampal di sini, satu baris satu:\nAli, 0123456789\nSiti, 019-8765432"
+            android:inputType="textMultiLine"
+            android:minLines="3" />
+
+        <Button
+            android:id="@+id/btnPaste"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tambah dari tampalan" />
+
+        <TextView style="@style/Head" android:text="Mesej" />
+
+        <EditText
+            android:id="@+id/etMsg"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:hint="{Salam|Hai} {nama}, promosi CCTV Tiandy bulan ini..."
+            android:inputType="textMultiLine"
+            android:minLines="5" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="{nama} = nama pelanggan. {Hai|Salam|Hello} = pilih rawak, supaya setiap mesej berbeza sedikit."
+            android:textSize="12sp" />
+
+        <CheckBox
+            android:id="@+id/cbFooter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tambah ayat: Balas STOP untuk berhenti" />
+
+        <Button
+            android:id="@+id/btnImg"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView style="@style/Head" android:text="Tetapan" />
+
+        <RadioGroup
+            android:id="@+id/rgApp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbWa"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="WhatsApp" />
+
+            <RadioButton
+                android:id="@+id/rbW4b"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="WA Business" />
+        </RadioGroup>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etMin"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Jeda min (s)"
+                android:inputType="number" />
+
+            <EditText
+                android:id="@+id/etMax"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Jeda max (s)"
+                android:inputType="number" />
+
+            <EditText
+                android:id="@+id/etCap"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Had / hari"
+                android:inputType="number" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnStart"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="16dp"
+            android:text="MULA KEMPEN" />
+
+        <Button
+            android:id="@+id/btnStop"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="BERHENTI" />
+
+        <TextView style="@style/Head" android:text="Laporan" />
+
+        <Button
+            android:id="@+id/btnReport"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Lihat laporan" />
+
+        <Button
+            android:id="@+id/btnRetry"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Cuba semula yang gagal" />
+
+        <Button
+            android:id="@+id/btnClear"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Kosongkan senarai" />
+    </LinearLayout>
+</ScrollView>
